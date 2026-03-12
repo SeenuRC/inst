@@ -1,0 +1,65 @@
+QT += core widgets printsupport
+
+TARGET = NI_Inst_Plot
+TEMPLATE = app
+CONFIG += c++17
+
+# VISA library (adjust path as needed for your system)
+win32 {
+    VISA_PATH = "C:/Program Files (x86)/IVI Foundation/VISA"
+    INCLUDEPATH += "$$VISA_PATH/Win64/include"
+    LIBS += -L"$$VISA_PATH/Win64/lib/msc" -lvisa64
+}
+
+# Source files
+SOURCES += \
+    src/main.cpp \
+    src/core/controllers/measurementcontroller.cpp \
+    src/core/controllers/plotmanager.cpp \
+    src/core/controllers/exportmanager.cpp \
+    src/instrument/instrument.cpp \
+    src/instrument/spectrumanalyzer.cpp \
+    src/instrument/networkanalyzer.cpp \
+    src/visa/visassession.cpp \
+    src/ui/mainwindow.cpp \
+    src/ui/wizard/connectionpage.cpp \
+    src/ui/wizard/frequencyconfigpage.cpp \
+    src/ui/wizard/amplitudeconfigpage.cpp \
+    src/ui/wizard/resolutionpage.cpp \
+    src/ui/wizard/triggerpage.cpp \
+    src/ui/wizard/measurementpage.cpp \
+    src/ui/wizard/exportpage.cpp \
+    src/ui/plots/magnitudeplotwidget.cpp \
+    src/ui/plots/smithchartwidget.cpp \
+    src/3rdparty/qcustomplot/qcustomplot.cpp
+
+# Header files
+HEADERS += \
+    src/core/models/instrumentconfig.h \
+    src/core/models/measurementdata.h \
+    src/core/models/exportsettings.h \
+    src/core/controllers/measurementcontroller.h \
+    src/core/controllers/plotmanager.h \
+    src/core/controllers/exportmanager.h \
+    src/instrument/instrument.h \
+    src/instrument/spectrumanalyzer.h \
+    src/instrument/networkanalyzer.h \
+    src/instrument/scpicommands.h \
+    src/visa/visassession.h \
+    src/visa/visaexception.h \
+    src/ui/mainwindow.h \
+    src/ui/wizard/connectionpage.h \
+    src/ui/wizard/frequencyconfigpage.h \
+    src/ui/wizard/amplitudeconfigpage.h \
+    src/ui/wizard/resolutionpage.h \
+    src/ui/wizard/triggerpage.h \
+    src/ui/wizard/measurementpage.h \
+    src/ui/wizard/exportpage.h \
+    src/ui/plots/magnitudeplotwidget.h \
+    src/ui/plots/smithchartwidget.h \
+    src/3rdparty/qcustomplot/qcustomplot.h
+
+# Default rules for deployment
+qnx: target.path = /tmp/$${TARGET}/bin
+else: unix:!android: target.path = /opt/$${TARGET}/bin
+!isEmpty(target.path): INSTALLS += target

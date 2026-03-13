@@ -3,6 +3,7 @@
 #include "../visa/visaexception.h"
 #include <QDebug>
 #include <QThread>
+#include <QtMath>
 
 namespace NI {
 

@@ -1,14 +1,14 @@
 #include "visassession.h"
 #include <QDebug>
 
-#ifdef _WIN32
+#ifdef HAS_VISA
 #pragma comment(lib, "visa64.lib")
 #endif
 
 namespace NI {
 
 VisaSession::VisaSession() {
-#ifdef _WIN32
+#ifdef HAS_VISA
     m_status = viOpenDefaultRM(&m_defaultSession);
     if (m_status < VI_SUCCESS) {
         m_lastError = QString("Failed to open VISA resource manager: %1")
@@ -16,13 +16,13 @@ VisaSession::VisaSession() {
         throw VisaConnectionFailed(m_lastError, m_status);
     }
 #else
-    m_lastError = "VISA library not available on this platform";
+    m_lastError = "VISA library not available on this platform/build";
 #endif
 }
 
 VisaSession::~VisaSession() {
     close();
-#ifdef _WIN32
+#ifdef HAS_VISA
     if (m_defaultSession != VI_NULL) {
         viClose(m_defaultSession);
     }
@@ -57,7 +57,7 @@ bool VisaSession::open(const QString& resourceString) {
 }
 
 void VisaSession::close() {
-#ifdef _WIN32
+#ifdef HAS_VISA
     if (m_instrumentSession != VI_NULL) {
         viClose(m_instrumentSession);
         m_instrumentSession = VI_NULL;
@@ -99,7 +99,7 @@ QString VisaSession::read(int timeoutMs) {
         return QString();
     }
 
-#ifdef _WIN32
+#ifdef HAS_VISA
     setTimeout(timeoutMs);
 
     char buffer[4096];
@@ -133,7 +133,7 @@ QString VisaSession::getLastError() const {
 }
 
 void VisaSession::setTimeout(int timeoutMs) {
-#ifdef _WIN32
+#ifdef HAS_VISA
     if (isOpen()) {
         viSetAttribute(m_instrumentSession, VI_ATTR_TMO_VALUE, timeoutMs);
     }
@@ -143,7 +143,7 @@ void VisaSession::setTimeout(int timeoutMs) {
 }
 
 int VisaSession::getTimeout() const {
-#ifdef _WIN32
+#ifdef HAS_VISA
     if (isOpen()) {
         ViAttrState value;
         viGetAttribute(m_instrumentSession, VI_ATTR_TMO_VALUE, &value);
@@ -154,9 +154,12 @@ int VisaSession::getTimeout() const {
 }
 
 QString VisaSession::statusToString(ViStatus status) {
-#ifdef _WIN32
+#ifdef HAS_VISA
     char buffer[256];
-    viStatusDesc(m_defaultSession, status, buffer);
+    ViSession rm = VI_NULL;
+    viOpenDefaultRM(&rm);
+    viStatusDesc(rm, status, buffer);
+    viClose(rm);
     return QString::fromUtf8(buffer);
 #else
     return QString("Error code: 0x%1").arg(static_cast<uint>(status), 8, 16, QChar('0'));

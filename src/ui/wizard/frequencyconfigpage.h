@@ -9,6 +9,13 @@
 #include <QGroupBox>
 #include <QGridLayout>
 
+#include <QDoubleSpinBox>
+#include <QRadioButton>
+
+QT_BEGIN_NAMESPACE
+namespace Ui { class FrequencyConfigPage; }
+QT_END_NAMESPACE
+
 namespace NI {
 
 class FrequencyConfigPage : public QWizardPage {
@@ -16,24 +23,19 @@ class FrequencyConfigPage : public QWizardPage {
 
 public:
     explicit FrequencyConfigPage(QWidget* parent = nullptr);
+    ~FrequencyConfigPage() override;
 
     void initializePage() override;
     bool validatePage() override;
     int nextId() const override { return 2; }
+    bool isComplete() const override;
 
 private slots:
-    void onFrequencyChanged();
+    void updateSpan();
 
 private:
-    void setupUi();
-
-    QDoubleSpinBox* m_startFreqSpin;
-    QDoubleSpinBox* m_stopFreqSpin;
-    QDoubleSpinBox* m_spanSpin;
-    QSpinBox* m_pointsSpin;
-    QButtonGroup* m_sweepTypeGroup;
-    QRadioButton* m_linearRadio;
-    QRadioButton* m_logRadio;
+    void setupUi(); // Keep this if it's still needed for manual setup, otherwise remove. Assuming it's still needed for non-UI elements or custom setup.
+    Ui::FrequencyConfigPage *ui;
 };
 
 } // namespace NI

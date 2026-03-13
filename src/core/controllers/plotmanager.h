@@ -35,6 +35,7 @@ private:
     void drawMagnitudePlot(QPainter& painter, const QRect& rect);
     void drawSmithChart(QPainter& painter, const QRect& rect);
     void drawPhasePlot(QPainter& painter, const QRect& rect);
+    static QString formatFrequency(double hz);
 };
 
 } // namespace NI

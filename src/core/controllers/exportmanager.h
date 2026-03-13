@@ -32,6 +32,7 @@ signals:
 private:
     QString m_lastError;
     QString generateCsvContent(const MeasurementData& data, bool includeMetadata);
+    static QString formatFrequency(double hz);
 };
 
 } // namespace NI

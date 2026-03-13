@@ -2,12 +2,10 @@
 #define EXPORTPAGE_H
 
 #include <QWizardPage>
-#include <QLineEdit>
-#include <QPushButton>
-#include <QCheckBox>
-#include <QLabel>
-#include <QGroupBox>
-#include <QGridLayout>
+
+QT_BEGIN_NAMESPACE
+namespace Ui { class ExportPage; }
+QT_END_NAMESPACE
 
 namespace NI {
 
@@ -16,27 +14,16 @@ class ExportPage : public QWizardPage {
 
 public:
     explicit ExportPage(QWidget* parent = nullptr);
+    ~ExportPage() override;
 
     void initializePage() override;
     bool validatePage() override;
 
 private slots:
-    void onBrowseCsvClicked();
-    void onBrowseImageClicked();
-    void onSaveClicked();
+    void onExportClicked();
 
 private:
-    void setupUi();
-    void saveCsvData();
-    void savePngImage();
-
-    QLineEdit* m_csvPathEdit;
-    QLineEdit* m_imagePathEdit;
-    QPushButton* m_browseCsvButton;
-    QPushButton* m_browseImageButton;
-    QPushButton* m_saveButton;
-    QCheckBox* m_includeMetadataCheck;
-    QLabel* m_statusLabel;
+    Ui::ExportPage *ui;
 };
 
 } // namespace NI

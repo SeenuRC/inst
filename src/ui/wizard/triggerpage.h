@@ -7,6 +7,13 @@
 #include <QGroupBox>
 #include <QGridLayout>
 
+#include <QComboBox>
+#include <QDoubleSpinBox>
+
+QT_BEGIN_NAMESPACE
+namespace Ui { class TriggerPage; }
+QT_END_NAMESPACE
+
 namespace NI {
 
 class TriggerPage : public QWizardPage {
@@ -14,15 +21,13 @@ class TriggerPage : public QWizardPage {
 
 public:
     explicit TriggerPage(QWidget* parent = nullptr);
+    ~TriggerPage() override;
 
     void initializePage() override;
     int nextId() const override { return 5; }
 
 private:
-    void setupUi();
-
-    QComboBox* m_triggerModeCombo;
-    QDoubleSpinBox* m_triggerLevelSpin;
+    Ui::TriggerPage *ui;
 };
 
 } // namespace NI

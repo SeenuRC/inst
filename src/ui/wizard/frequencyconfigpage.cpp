@@ -3,110 +3,68 @@
 #include <QHBoxLayout>
 #include <QMessageBox>
 
+#include "ui_frequencyconfigpage.h"
+
 namespace NI {
 
 FrequencyConfigPage::FrequencyConfigPage(QWidget* parent)
-    : QWizardPage(parent), m_sweepTypeGroup(new QButtonGroup(this)) {
+    : QWizardPage(parent), ui(new Ui::FrequencyConfigPage) {
 
-    setTitle("Step 2: Configure Frequency Sweep");
-    setSubTitle("Set the frequency range and number of sweep points.");
+    ui->setupUi(this);
 
-    setupUi();
+    // Initial Span Setup
+    updateSpan();
+
+    // Connect spin boxes to update span
+    connect(ui->startFreqSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+            this, &FrequencyConfigPage::updateSpan);
+    connect(ui->stopFreqSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+            this, &FrequencyConfigPage::updateSpan);
+
+    // Register fields
+    registerField("startFreq", ui->startFreqSpin);
+    registerField("stopFreq", ui->stopFreqSpin);
+    registerField("sweepPoints", ui->pointsSpin);
+    registerField("isLogSweep", ui->logRadio);
 }
 
-void FrequencyConfigPage::setupUi() {
-    auto* mainLayout = new QVBoxLayout(this);
-
-    auto* freqGroup = new QGroupBox("Frequency Configuration");
-    auto* freqLayout = new QGridLayout();
-
-    freqLayout->addWidget(new QLabel("Start Frequency:"), 0, 0);
-    m_startFreqSpin = new QDoubleSpinBox();
-    m_startFreqSpin->setRange(0.001, 50.0);
-    m_startFreqSpin->setValue(1.0);
-    m_startFreqSpin->setSuffix(" GHz");
-    m_startFreqSpin->setDecimals(3);
-    connect(m_startFreqSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
-            this, &FrequencyConfigPage::onFrequencyChanged);
-    freqLayout->addWidget(m_startFreqSpin, 0, 1);
-
-    freqLayout->addWidget(new QLabel("Stop Frequency:"), 1, 0);
-    m_stopFreqSpin = new QDoubleSpinBox();
-    m_stopFreqSpin->setRange(0.001, 50.0);
-    m_stopFreqSpin->setValue(3.0);
-    m_stopFreqSpin->setSuffix(" GHz");
-    m_stopFreqSpin->setDecimals(3);
-    connect(m_stopFreqSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
-            this, &FrequencyConfigPage::onFrequencyChanged);
-    freqLayout->addWidget(m_stopFreqSpin, 1, 1);
-
-    freqLayout->addWidget(new QLabel("Span:"), 2, 0);
-    m_spanSpin = new QDoubleSpinBox();
-    m_spanSpin->setRange(0, 50.0);
-    m_spanSpin->setSuffix(" GHz");
-    m_spanSpin->setDecimals(3);
-    m_spanSpin->setReadOnly(true);
-    m_spanSpin->setButtonSymbols(QAbstractSpinBox::NoButtons);
-    freqLayout->addWidget(m_spanSpin, 2, 1);
-
-    freqLayout->addWidget(new QLabel("Number of Points:"), 3, 0);
-    m_pointsSpin = new QSpinBox();
-    m_pointsSpin->setRange(2, 100000);
-    m_pointsSpin->setValue(1001);
-    m_pointsSpin->setSingleStep(100);
-    freqLayout->addWidget(m_pointsSpin, 3, 1);
-
-    freqGroup->setLayout(freqLayout);
-    mainLayout->addWidget(freqGroup);
-
-    auto* sweepGroup = new QGroupBox("Sweep Type");
-    auto* sweepLayout = new QHBoxLayout();
-
-    m_linearRadio = new QRadioButton("Linear");
-    m_logRadio = new QRadioButton("Logarithmic");
-    m_logRadio->setChecked(true);
-
-    m_sweepTypeGroup->addButton(m_linearRadio, 0);
-    m_sweepTypeGroup->addButton(m_logRadio, 1);
-
-    sweepLayout->addWidget(m_linearRadio);
-    sweepLayout->addWidget(m_logRadio);
-    sweepLayout->addStretch();
-
-    sweepGroup->setLayout(sweepLayout);
-    mainLayout->addWidget(sweepGroup);
-
-    mainLayout->addStretch();
-
-    registerField("startFreqGHz", m_startFreqSpin);
-    registerField("stopFreqGHz", m_stopFreqSpin);
-    registerField("numPoints", m_pointsSpin);
+FrequencyConfigPage::~FrequencyConfigPage() {
+    delete ui;
 }
 
 void FrequencyConfigPage::initializePage() {
-    double span = m_stopFreqSpin->value() - m_startFreqSpin->value();
-    m_spanSpin->setValue(span);
+    // If we wanted to load defaults based on instrument, we would do it here
 }
 
 bool FrequencyConfigPage::validatePage() {
-    if (m_startFreqSpin->value() >= m_stopFreqSpin->value()) {
-        QMessageBox::warning(this, "Invalid Range",
-                            "Start frequency must be less than stop frequency.");
+    if (ui->pointsSpin->value() < 2) {
+        QMessageBox::warning(this, "Invalid Points",
+                            "Number of points must be at least 2.");
         return false;
     }
 
-    if (m_pointsSpin->value() < 2) {
-        QMessageBox::warning(this, "Invalid Points",
-                            "Number of points must be at least 2.");
+    // The startFreq < stopFreq check is now handled by isComplete()
+    // and the wizard's next button state.
+    // However, for a final validation before proceeding, it's good to have a message box.
+    if (ui->startFreqSpin->value() >= ui->stopFreqSpin->value()) {
+        QMessageBox::warning(this, "Invalid Range",
+                            "Start frequency must be less than stop frequency.");
         return false;
     }
 
     return true;
 }
 
-void FrequencyConfigPage::onFrequencyChanged() {
-    double span = m_stopFreqSpin->value() - m_startFreqSpin->value();
-    m_spanSpin->setValue(span);
+void FrequencyConfigPage::updateSpan() {
+    // Update span display if there is one
+    if (ui->spanSpin) {
+        double span = ui->stopFreqSpin->value() - ui->startFreqSpin->value();
+        ui->spanSpin->setValue(span);
+    }
+}
+
+bool FrequencyConfigPage::isComplete() const {
+    return ui->startFreqSpin->value() < ui->stopFreqSpin->value();
 }
 
 } // namespace NI

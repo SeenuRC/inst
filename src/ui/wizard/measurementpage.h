@@ -3,12 +3,10 @@
 
 #include <QWizardPage>
 #include <QPushButton>
-#include <QProgressBar>
-#include <QLabel>
-#include <QVBoxLayout>
-#include <QTimer>
-#include "../plots/magnitudeplotwidget.h"
-#include "../../core/models/measurementdata.h"
+
+QT_BEGIN_NAMESPACE
+namespace Ui { class MeasurementPage; }
+QT_END_NAMESPACE
 
 namespace NI {
 
@@ -17,6 +15,7 @@ class MeasurementPage : public QWizardPage {
 
 public:
     explicit MeasurementPage(QWidget* parent = nullptr);
+    ~MeasurementPage() override;
 
     void initializePage() override;
     void cleanupPage() override;
@@ -26,23 +25,9 @@ private slots:
     void onStartClicked();
     void onStopClicked();
     void onAbortClicked();
-    void updateProgress();
 
 private:
-    void setupUi();
-    MeasurementData createMockData();
-
-    QPushButton* m_startButton;
-    QPushButton* m_stopButton;
-    QPushButton* m_abortButton;
-    QProgressBar* m_progressBar;
-    QLabel* m_statusLabel;
-    MagnitudePlotWidget* m_plotWidget;
-
-    QTimer* m_timer;
-    int m_progress = 0;
-    bool m_sweepRunning = false;
-    MeasurementData m_currentData;
+    Ui::MeasurementPage *ui;
 };
 
 } // namespace NI

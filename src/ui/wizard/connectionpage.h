@@ -8,6 +8,13 @@
 #include <QLabel>
 #include <QTextEdit>
 
+#include <QLabel>
+#include <QTextEdit>
+
+QT_BEGIN_NAMESPACE
+namespace Ui { class ConnectionPage; }
+QT_END_NAMESPACE
+
 namespace NI {
 
 class ConnectionPage : public QWizardPage {
@@ -15,6 +22,7 @@ class ConnectionPage : public QWizardPage {
 
 public:
     explicit ConnectionPage(QWidget* parent = nullptr);
+    ~ConnectionPage() override;
 
     void initializePage() override;
     bool validatePage() override;
@@ -26,15 +34,9 @@ private slots:
     void onInstrumentTypeChanged(int index);
 
 private:
-    void setupUi();
     void updateConnectionStatus();
 
-    QComboBox* m_instrumentTypeCombo;
-    QLineEdit* m_visaAddressEdit;
-    QPushButton* m_connectButton;
-    QPushButton* m_disconnectButton;
-    QLabel* m_statusLabel;
-    QTextEdit* m_idDisplay;
+    Ui::ConnectionPage *ui;
 
     enum class InstrumentType { SpectrumAnalyzer, NetworkAnalyzer };
     InstrumentType m_selectedType = InstrumentType::SpectrumAnalyzer;

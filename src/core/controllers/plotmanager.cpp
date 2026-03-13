@@ -52,7 +52,7 @@ QPixmap PlotManager::generatePlot(PlotType type, int width, int height) {
 
 void PlotManager::drawMagnitudePlot(QPainter& painter, const QRect& rect) {
     if (m_data.frequencyHz.isEmpty() || m_data.magnitude.isEmpty()) {
-        painter.drawText(rect, Qt::AlignCenter, "No data available");
+        painter.drawText(rect, int(Qt::AlignCenter), "No data available");
         return;
     }
 
@@ -113,7 +113,7 @@ void PlotManager::drawMagnitudePlot(QPainter& painter, const QRect& rect) {
     painter.drawPath(path);
 
     // Title
-    painter.drawText(rect.center(), Qt::AlignCenter, "");
+    painter.drawText(rect, int(Qt::AlignTop | Qt::AlignHCenter), "");
 }
 
 void PlotManager::drawSmithChart(QPainter& painter, const QRect& rect) {
@@ -153,7 +153,7 @@ void PlotManager::drawSmithChart(QPainter& painter, const QRect& rect) {
 
 void PlotManager::drawPhasePlot(QPainter& painter, const QRect& rect) {
     if (m_data.frequencyHz.isEmpty() || m_data.phase.isEmpty()) {
-        painter.drawText(rect, Qt::AlignCenter, "No phase data available");
+        painter.drawText(rect, int(Qt::AlignCenter), "No phase data available");
         return;
     }
 
